@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Фізика 7 клас • Електричне поле</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #eef2ff;
+      --electric: #2563eb;
+      --electric-dark: #1d4ed8;
+      --violet: #7c3aed;
+      --violet-dark: #5b21b6;
+      --pos: #ef4444;
+      --pos-dark: #b91c1c;
+      --pos-bg: #fee2e2;
+      --neg: #2563eb;
+      --neg-dark: #1e3a8a;
+      --neg-bg: #dbeafe;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --success: #059669;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(37, 99, 235, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #dbeafe 0%, #ede9fe 22%, var(--bg) 55%, #f8fafc 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Захист від списування */
+    .no-copy {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    /* Верхня фіксована панель */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--electric), var(--violet));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.2;
+      color: #1e1b4b;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .pill.timer {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--electric-dark);
+    }
+
+    .pill.timer.urgent {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
+    .pill.violations.warn {
+      background: var(--warning-bg);
+      border-color: #fcd34d;
+      color: var(--warning);
+    }
+
+    .pill.violations.danger {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .progress-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 16px 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 14.28%;
+      background: linear-gradient(90deg, var(--electric), var(--violet), var(--pos));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Основний контейнер */
+    .container {
+      max-width: 1140px;
+      margin: 20px auto 48px;
+      padding: 0 16px;
+    }
+
+    /* Степпер */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 920px) {
+      .stepper {
+        grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      }
+    }
+
+    .step-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 10px 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      border-color: var(--electric);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .step-btn.active {
+      background: linear-gradient(135deg, var(--electric), var(--violet));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
+    }
+
+    .step-btn.done:not(.active) {
+      background: var(--success-bg);
+      border-color: #86efac;
+      color: var(--success);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
+
+    .step-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+    }
+
+    .step-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .step-time {
+      font-size: 0.69rem;
+      opacity: 0.8;
+    }
+
+    /* Картки секцій */
+    .stage {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .stage.active {
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .stage { padding: 18px; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stage-tag {
+      display: inline-block;
+      background: var(--surface-alt);
+      color: var(--violet-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .stage-header h2 {
+      margin: 0;
+      font-size: 1.48rem;
+      color: #1e1b4b;
+    }
+
+    .stage-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    /* Кнопки */
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--electric), var(--violet));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #16a34a);
+      color: #fff;
+    }
+
+    .btn-pos {
+      background: var(--pos);
+      color: #fff;
+    }
+
+    .btn-neg {
+      background: var(--neg);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--electric);
+      color: var(--electric-dark);
+    }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+
+    /* Сітки та картки */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card.highlight { background: #eff6ff; border-color: #bfdbfe; }
+    .card.violet { background: #f5f3ff; border-color: #ddd6fe; }
+    .card h3 { margin: 0 0 10px; font-size: 1.06rem; color: #1e1b4b; }
+
+    /* SVG-картки */
+    .svg-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .svg-card h4 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: #1e1b4b;
+    }
+
+    /* Блок правил */
+    .rules-box {
+      display: none;
+      margin-top: 14px;
+      background: #1e1b4b;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 18px 20px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .rules-box.open { display: block; }
+    .rules-box ul { margin: 8px 0 0; padding-left: 20px; }
+    .rules-box li { margin-bottom: 6px; }
+
+    /* Фідбек */
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: #065f46; border: 1px solid #86efac; }
+    .feedback.err { background: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* Питання */
+    .quiz-item {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-q { font-weight: 700; margin: 0 0 12px; }
+    .options { display: grid; gap: 8px; }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-label:hover { border-color: var(--electric); background: #eff6ff; }
+    .option-label input[type="radio"] { accent-color: var(--electric); width: 17px; height: 17px; flex-shrink: 0; }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--electric);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--violet); cursor: pointer; }
+
+    /* Відео */
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+    }
+
+    .video-frame iframe { width: 100%; height: 100%; border: 0; }
+    .video-placeholder { text-align: center; padding: 24px; max-width: 540px; }
+
+    /* Симулятор */
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sim-mode-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sim-mode-btn.active {
+      background: linear-gradient(135deg, var(--electric), var(--violet));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .canvas-wrap {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #fieldCanvas {
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #fieldCanvas:active {
+      cursor: grabbing;
+    }
+
+    .readout-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .readout-bar { grid-template-columns: 1fr; }
+    }
+
+    .readout-card {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .readout-card span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .readout-card strong {
+      font-size: 1.08rem;
+      color: #1e1b4b;
+    }
+
+    /* Футер навігації */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Модальне вікно антисписування */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      border: 2px solid #fca5a5;
+      text-align: center;
+    }
+
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--danger-bg);
+      color: var(--danger);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      margin: 0 auto 12px;
+    }
+
+    .modal h3 { margin: 0 0 8px; color: var(--danger); }
+    .modal p { margin: 0 0 18px; color: var(--muted); }
+
+    /* Рефлексія */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    @media (max-width: 640px) {
+      .mood-grid { grid-template-columns: 1fr; }
+    }
+
+    .mood-card {
+      border: 2px solid var(--border-soft);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mood-card:hover { border-color: var(--violet); background: #f5f3ff; }
+    .mood-card.selected { border-color: var(--electric); background: #eff6ff; box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14); }
+    .mood-emoji { font-size: 2rem; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+
+  <!-- Верхня фіксована панель -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">E</div>
+        <div class="brand-text">
+          <h1>Фізика 7 клас • Електричне поле</h1>
+          <p>За підручником В. Г. Бар'яхтара, Ф. Я. Божинової, С. О. Довгого</p>
+        </div>
+      </div>
+
+      <div class="status-group">
+        <div class="pill timer" id="lessonTimerPill" title="Головний таймер уроку">
+          ⏱️ Урок: <span id="lessonTimer">45:00</span>
+        </div>
+        <button class="btn btn-sm btn-outline" id="toggleTimerBtn" onclick="toggleLessonTimer()">Старт</button>
+        <div class="pill violations" id="violationPill" title="Детектор втрати фокусу">
+          🛡️ Порушення: <span id="violationCount">0</span>/3
+        </div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Навігація по етапах -->
+    <nav class="stepper" id="stepper" aria-label="Етапи уроку">
+      <button class="step-btn active" data-step="0" onclick="goToStep(0)">
+        <span class="step-num">Етап 1</span>
+        <span class="step-title">Вступ</span>
+        <span class="step-time">3 хв</span>
+      </button>
+      <button class="step-btn" data-step="1" onclick="goToStep(1)" disabled>
+        <span class="step-num">Етап 2</span>
+        <span class="step-title">Конспект</span>
+        <span class="step-time">10 хв</span>
+      </button>
+      <button class="step-btn" data-step="2" onclick="goToStep(2)" disabled>
+        <span class="step-num">Етап 3</span>
+        <span class="step-title">Відео</span>
+        <span class="step-time">5 хв</span>
+      </button>
+      <button class="step-btn" data-step="3" onclick="goToStep(3)" disabled>
+        <span class="step-num">Етап 4</span>
+        <span class="step-title">Симулятор</span>
+        <span class="step-time">10 хв</span>
+      </button>
+      <button class="step-btn" data-step="4" onclick="goToStep(4)" disabled>
+        <span class="step-num">Етап 5</span>
+        <span class="step-title">Вправи</span>
+        <span class="step-time">7 хв</span>
+      </button>
+      <button class="step-btn" data-step="5" onclick="goToStep(5)" disabled>
+        <span class="step-num">Етап 6</span>
+        <span class="step-title">Тест</span>
+        <span class="step-time">8 хв</span>
+      </button>
+      <button class="step-btn" data-step="6" onclick="goToStep(6)" disabled>
+        <span class="step-num">Етап 7</span>
+        <span class="step-title">Підсумки</span>
+        <span class="step-time">2 хв</span>
+      </button>
+    </nav>
+
+    <!-- ЕТАП 1: Вступ та актуалізація -->
+    <section class="stage active" id="stage-0">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">Етап 1 з 7 • Орієнтовно 3 хв</span>
+          <h2>Електричне поле</h2>
+          <p>Вступ та актуалізація опорних знань</p>
+        </div>
+      </div>
+
+      <div class="card highlight" style="margin-bottom: 20px;">
+        <h3>🎯 Мета уроку</h3>
+        <p style="margin: 6px 0;">
+          З'ясувати, яким чином заряджені тіла взаємодіють на відстані; ознайомитися з поняттям <strong>електричного поля</strong>, його головною властивістю та навчитися зображати й «читати» <strong>силові лінії</strong> електричного поля.
+        </p>
+        <p style="margin: 6px 0; font-size: 0.9rem; color: var(--muted);">
+          🛡️ <em>Режим чесності:</em> під час контрольного тесту копіювання тексту та права кнопка миші заблоковані. Після 3 перемикань вкладки тест завершиться автоматично.
+        </p>
+      </div>
+
+      <h3>⚡ Бліц-розминка</h3>
+      <div class="grid-2 no-copy">
+        <div class="quiz-item">
+          <p class="quiz-q">1. Як взаємодіють однойменні та різнойменні заряди?</p>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="warm1" value="a" /><span>Однойменні відштовхуються, різнойменні притягуються</span></label>
+            <label class="option-label"><input type="radio" name="warm1" value="b" /><span>Однойменні притягуються, різнойменні відштовхуються</span></label>
+          </div>
+          <button class="btn btn-sm btn-outline" style="margin-top: 10px;" onclick="checkWarmup(1, 'a')">Перевірити</button>
+          <div class="feedback" id="warm-fb-1"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p class="quiz-q">2. Чи потрібен безпосередній дотик, щоб два заряджені тіла взаємодіяли?</p>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="warm2" value="a" /><span>Так, без дотику сили не діють</span></label>
+            <label class="option-label"><input type="radio" name="warm2" value="b" /><span>Ні, вони взаємодіють на відстані через електричне поле</span></label>
+          </div>
+          <button class="btn btn-sm btn-outline" style="margin-top: 10px;" onclick="checkWarmup(2, 'b')">Перевірити</button>
+          <div class="feedback" id="warm-fb-2"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <span style="color: var(--muted); font-size: 0.9rem;">Натисніть «Старт» на таймері вгорі, коли будете готові.</span>
+        <button class="btn btn-primary" onclick="completeAndNext(0)">Перейти до конспекту →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 2: Теоретичний конспект і пояснення -->
+    <section class="stage" id="stage-1">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">Етап 2 з 7 • Орієнтовно 10 хв</span>
+          <h2>Теоретичний конспект і пояснення</h2>
+          <p>Означення, теорія близькодії Фарадея–Максвелла та силові лінії</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 18px;">
+        <div class="card highlight">
+          <h3>🌌 Що таке електричне поле?</h3>
+          <p><strong>Електричне поле</strong> — особлива форма матерії, яка існує навколо заряджених тіл і діє на інші заряджені тіла.</p>
+          <p><strong>Головна властивість:</strong> здатність діяти з певною силою на будь-який внесений у це поле електричний заряд.</p>
+          <p style="font-size: 0.92rem; color: var(--muted); margin-bottom: 0;">
+            За <strong>теорією близькодії Фарадея–Максвелла</strong>, заряди взаємодіють не миттєво через «порожнечу», а через електричне поле, яке існує навіть у вакуумі.
+          </p>
+        </div>
+
+        <div class="card violet">
+          <h3>📐 Силові лінії електричного поля</h3>
+          <p><strong>Силові лінії</strong> (лінії напруженості) — це умовні лінії, уздовж яких розташовуються пробні заряди і якими наочно зображають електричне поле.</p>
+          <ul style="margin: 8px 0 0; padding-left: 20px;">
+            <li>Вони <strong>починаються</strong> на позитивному (<strong style="color: var(--pos);">+</strong>) заряді.</li>
+            <li>Вони <strong>закінчуються</strong> на негативному (<strong style="color: var(--neg);">−</strong>) заряді (або йдуть у нескінченність).</li>
+            <li><strong>Густота ліній:</strong> що ближче до заряду, то лінії густіші — там поле <strong>сильніше</strong>; що далі — то поле <strong>слабше</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 12px;">🖼️ 4 типові картини силових ліній</h3>
+      <div class="grid-4">
+        <!-- Одиночний (+) -->
+        <div class="svg-card">
+          <h4>Одиночний (+)</h4>
+          <svg viewBox="0 0 180 140" width="100%" height="130" aria-label="Поле позитивного заряду">
+            <rect width="180" height="140" rx="10" fill="#f8fafc" />
+            <g stroke="#ef4444" stroke-width="2">
+              <line x1="90" y1="70" x2="90" y2="12" /><polygon points="86,18 90,10 94,18" fill="#ef4444" />
+              <line x1="90" y1="70" x2="90" y2="128" /><polygon points="86,122 90,130 94,122" fill="#ef4444" />
+              <line x1="90" y1="70" x2="28" y2="70" /><polygon points="34,66 26,70 34,74" fill="#ef4444" />
+              <line x1="90" y1="70" x2="152" y2="70" /><polygon points="146,66 154,70 146,74" fill="#ef4444" />
+              <line x1="90" y1="70" x2="46" y2="26" /><polygon points="48,34 45,25 54,28" fill="#ef4444" />
+              <line x1="90" y1="70" x2="134" y2="26" /><polygon points="126,28 135,25 132,34" fill="#ef4444" />
+              <line x1="90" y1="70" x2="46" y2="114" /><polygon points="54,112 45,115 48,106" fill="#ef4444" />
+              <line x1="90" y1="70" x2="134" y2="114" /><polygon points="132,106 135,115 126,112" fill="#ef4444" />
+            </g>
+            <circle cx="90" cy="70" r="17" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+            <text x="90" y="76" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle">+</text>
+          </svg>
+        </div>
+
+        <!-- Одиночний (−) -->
+        <div class="svg-card">
+          <h4>Одиночний (−)</h4>
+          <svg viewBox="0 0 180 140" width="100%" height="130" aria-label="Поле негативного заряду">
+            <rect width="180" height="140" rx="10" fill="#f8fafc" />
+            <g stroke="#2563eb" stroke-width="2">
+              <line x1="90" y1="12" x2="90" y2="50" /><polygon points="86,44 90,52 94,44" fill="#2563eb" />
+              <line x1="90" y1="128" x2="90" y2="90" /><polygon points="86,96 90,88 94,96" fill="#2563eb" />
+              <line x1="28" y1="70" x2="70" y2="70" /><polygon points="64,66 72,70 64,74" fill="#2563eb" />
+              <line x1="152" y1="70" x2="110" y2="70" /><polygon points="116,66 108,70 116,74" fill="#2563eb" />
+              <line x1="46" y1="26" x2="75" y2="55" /><polygon points="67,53 76,56 73,47" fill="#2563eb" />
+              <line x1="134" y1="26" x2="105" y2="55" /><polygon points="107,47 104,56 113,53" fill="#2563eb" />
+              <line x1="46" y1="114" x2="75" y2="85" /><polygon points="73,93 76,84 67,87" fill="#2563eb" />
+              <line x1="134" y1="114" x2="105" y2="85" /><polygon points="113,87 104,84 107,93" fill="#2563eb" />
+            </g>
+            <circle cx="90" cy="70" r="17" fill="#2563eb" stroke="#1e3a8a" stroke-width="2" />
+            <text x="90" y="75" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">−</text>
+          </svg>
+        </div>
+
+        <!-- Диполь (+ і −) -->
+        <div class="svg-card">
+          <h4>Диполь (+ і −)</h4>
+          <svg viewBox="0 0 180 140" width="100%" height="130" aria-label="Поле диполя">
+            <rect width="180" height="140" rx="10" fill="#f8fafc" />
+            <g fill="none" stroke="#7c3aed" stroke-width="2">
+              <line x1="56" y1="70" x2="124" y2="70" />
+              <path d="M50,62 Q90,26 130,62" />
+              <path d="M46,56 Q90,4 134,56" />
+              <path d="M50,78 Q90,114 130,78" />
+              <path d="M46,84 Q90,136 134,84" />
+            </g>
+            <polygon points="94,66 102,70 94,74" fill="#7c3aed" />
+            <polygon points="88,36 96,40 88,44" fill="#7c3aed" />
+            <polygon points="88,96 96,100 88,104" fill="#7c3aed" />
+            <circle cx="50" cy="70" r="14" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+            <text x="50" y="75" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">+</text>
+            <circle cx="130" cy="70" r="14" fill="#2563eb" stroke="#1e3a8a" stroke-width="2" />
+            <text x="130" y="75" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">−</text>
+          </svg>
+        </div>
+
+        <!-- Два однойменних (+ і +) -->
+        <div class="svg-card">
+          <h4>Два однойменних (+ і +)</h4>
+          <svg viewBox="0 0 180 140" width="100%" height="130" aria-label="Поле двох однойменних зарядів">
+            <rect width="180" height="140" rx="10" fill="#f8fafc" />
+            <g fill="none" stroke="#ef4444" stroke-width="2">
+              <path d="M50,56 Q80,45 84,12" />
+              <path d="M130,56 Q100,45 96,12" />
+              <path d="M50,84 Q80,95 84,128" />
+              <path d="M130,84 Q100,95 96,128" />
+              <line x1="36" y1="70" x2="10" y2="70" />
+              <line x1="144" y1="70" x2="170" y2="70" />
+            </g>
+            <circle cx="50" cy="70" r="14" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+            <text x="50" y="75" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">+</text>
+            <circle cx="130" cy="70" r="14" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+            <text x="130" y="75" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">+</text>
+          </svg>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <button class="btn btn-primary" onclick="toggleRulesBox()">⚡ Показати головні правила побудови силових ліній</button>
+        <div class="rules-box" id="rulesBox">
+          <strong>3 золоті правила силових ліній:</strong>
+          <ul>
+            <li>Силові лінії електричного поля <strong>ніколи не перетинаються</strong>.</li>
+            <li>Лінії електростатичного поля <strong>не замкнені</strong>: вони починаються на позитивному (+) заряді та закінчуються на негативному (−) заряді.</li>
+            <li>Напрямок силової лінії завжди вказується стрілкою <strong>від (+) до (−)</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStep(0)">← Назад</button>
+        <button class="btn btn-primary" onclick="completeAndNext(1)">Перейти до відео →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 3: Відеоматеріал -->
+    <section class="stage" id="stage-2">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">Етап 3 з 7 • Орієнтовно 5 хв</span>
+          <h2>Відеоматеріал: Візуалізація силових ліній</h2>
+          <p>Перегляньте дослід та дайте відповіді на 2 питання, щоб відкрити симулятор</p>
+        </div>
+      </div>
+
+      <div class="video-frame" id="videoContainer">
+        <div class="video-placeholder">
+          <div style="font-size: 2.5rem; margin-bottom: 10px;">🎬</div>
+          <h3 style="margin: 0 0 8px; color: #fff;">Інтерактивна рамка для YouTube-відео</h3>
+          <p style="font-size: 0.9rem; color: #cbd5e1; margin: 0 0 14px;">
+            Вчитель може вставити будь-яке YouTube-посилання або 11-символьний ID відео з дослідом (наприклад, із манною крупою в олії):
+          </p>
+          <div style="display: flex; gap: 8px; max-width: 440px; margin: 0 auto;">
+            <input type="text" id="youtubeInput" placeholder="Вставте YouTube URL або ID..." />
+            <button class="btn btn-primary btn-sm" onclick="loadYouTubeVideo()">Завантажити</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 22px;">📝 Що ви побачили у відео?</h3>
+      <div class="grid-2 no-copy">
+        <div class="quiz-item">
+          <p class="quiz-q">1. На якому заряді починаються силові лінії електричного поля?</p>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="vid1" value="a" /><span>На позитивному (+) заряді</span></label>
+            <label class="option-label"><input type="radio" name="vid1" value="b" /><span>На негативному (−) заряді</span></label>
+          </div>
+          <button class="btn btn-sm btn-outline" style="margin-top: 10px;" onclick="checkVideoQ(1, 'a')">Перевірити</button>
+          <div class="feedback" id="vid-fb-1"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p class="quiz-q">2. Де електричне поле є сильнішим за картиною силових ліній?</p>
+          <div class="options">
+            <label class="option-label"><input type="radio" name="vid2" value="a" /><span>Там, де силові лінії розташовані густіше</span></label>
+            <label class="option-label"><input type="radio" name="vid2" value="b" /><span>Там, де силові лінії розташовані рідше</span></label>
+          </div>
+          <button class="btn btn-sm btn-outline" style="margin-top: 10px;" onclick="checkVideoQ(2, 'a')">Перевірити</button>
+          <div class="feedback" id="vid-fb-2"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStep(1)">← Назад</button>
+        <button class="btn btn-primary" id="nextFromVideoBtn" onclick="completeAndNext(2)" disabled>Перейти до симулятора →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 4: Інтерактивний симулятор -->
+    <section class="stage" id="stage-3">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">Етап 4 з 7 • Орієнтовно 10 хв</span>
+          <h2>Візуалізатор електричного поля та пробний заряд</h2>
+          <p>Перемикайте конфігурацію зарядів і перетягуйте пробний заряд (+q₀) мишкою або пальцем</p>
+        </div>
+      </div>
+
+      <div class="sim-toolbar">
+        <button class="sim-mode-btn active" onclick="setFieldMode('pos', this)">1. Один позитивний (+)</button>
+        <button class="sim-mode-btn" onclick="setFieldMode('neg', this)">2. Один негативний (−)</button>
+        <button class="sim-mode-btn" onclick="setFieldMode('dipole', this)">3. Різнойменні (+ і −)</button>
+        <button class="sim-mode-btn" onclick="setFieldMode('same', this)">4. Однойменні (+ і +)</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="fieldCanvas" width="640" height="380"></canvas>
+      </div>
+
+      <div style="max-width: 640px; margin: 12px auto 0;">
+        <label style="font-size: 0.86rem; font-weight: 700; display: block; margin-bottom: 4px;">
+          Повзунок відстані пробного заряду (+q₀) від центру:
+        </label>
+        <input type="range" id="distSlider" min="45" max="240" value="120" oninput="moveProbeBySlider(this.value)" />
+      </div>
+
+      <div class="readout-bar" style="max-width: 640px; margin: 14px auto 0;">
+        <div class="readout-card">
+          <span>Сила поля тут</span>
+          <strong id="fieldStrengthTxt">Середня</strong>
+        </div>
+        <div class="readout-card">
+          <span>Дія на пробний заряд (+q₀)</span>
+          <strong id="fieldActionTxt">Відштовхується від (+)</strong>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStep(2)">← Назад</button>
+        <button class="btn btn-primary" onclick="completeAndNext(3)">Перейти до вправ →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 5: Різноманітні вправи -->
+    <section class="stage" id="stage-4">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">Етап 5 з 7 • Орієнтовно 7 хв</span>
+          <h2>Різноманітні вправи для закріплення</h2>
+          <p>Виконайте 3 інтерактивні завдання перед контрольним тестом</p>
+        </div>
+      </div>
+
+      <div class="no-copy">
+        <!-- Вправа 1: Відповідність -->
+        <div class="card" style="margin-bottom: 18px;">
+          <h3>Вправа 1. Встановіть відповідність між поняттям та означенням</h3>
+          <div style="display: grid; gap: 10px;">
+            <div class="grid-2" style="align-items: center; gap: 10px;">
+              <strong>А. Електричне поле</strong>
+              <select id="m1">
+                <option value="">— оберіть —</option>
+                <option value="field">Особлива форма матерії, що діє на заряджені тіла</option>
+                <option value="lines">Умовні лінії, уздовж яких розташовуються пробні заряди</option>
+                <option value="pos">Джерело, з якого виходять силові лінії</option>
+                <option value="dense">Ознака ділянки, де електричне поле є сильнішим</option>
+              </select>
+            </div>
+            <div class="grid-2" style="align-items: center; gap: 10px;">
+              <strong>Б. Силові лінії</strong>
+              <select id="m2">
+                <option value="">— оберіть —</option>
+                <option value="field">Особлива форма матерії, що діє на заряджені тіла</option>
+                <option value="lines">Умовні лінії, уздовж яких розташовуються пробні заряди</option>
+                <option value="pos">Джерело, з якого виходять силові лінії</option>
+                <option value="dense">Ознака ділянки, де електричне поле є сильнішим</option>
+              </select>
+            </div>
+            <div class="grid-2" style="align-items: center; gap: 10px;">
+              <strong>В. Позитивний заряд (+)</strong>
+              <select id="m3">
+                <option value="">— оберіть —</option>
+                <option value="field">Особлива форма матерії, що діє на заряджені тіла</option>
+                <option value="lines">Умовні лінії, уздовж яких розташовуються пробні заряди</option>
+                <option value="pos">Джерело, з якого виходять силові лінії</option>
+                <option value="dense">Ознака ділянки, де електричне поле є сильнішим</option>
+              </select>
+            </div>
+            <div class="grid-2" style="align-items: center; gap: 10px;">
+              <strong>Г. Густі силові лінії</strong>
+              <select id="m4">
+                <option value="">— оберіть —</option>
+                <option value="field">Особлива форма матерії, що діє на заряджені тіла</option>
+                <option value="lines">Умовні лінії, уздовж яких розташовуються пробні заряди</option>
+                <option value="pos">Джерело, з якого виходять силові лінії</option>
+                <option value="dense">Ознака ділянки, де електричне поле є сильнішим</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-primary" style="margin-top: 12px;" onclick="checkMatch()">Перевірити відповідності</button>
+          <div class="feedback" id="matchFb"></div>
+        </div>
+
+        <!-- Вправа 2: Визнач знак заряду за картиною ліній -->
+        <div class="card highlight" style="margin-bottom: 18px;">
+          <h3>Вправа 2. Визначте знак прихованого заряду за картиною силових ліній</h3>
+          <div class="grid-2">
+            <div class="svg-card">
+              <h4>Схема 1 (стрілки напрямлені назовні)</h4>
+              <svg viewBox="0 0 180 120" width="100%" height="115">
+                <rect width="180" height="120" rx="8" fill="#f8fafc" />
+                <g stroke="#7c3aed" stroke-width="2">
+                  <line x1="90" y1="60" x2="90" y2="12" /><polygon points="86,18 90,10 94,18" fill="#7c3aed" />
+                  <line x1="90" y1="60" x2="90" y2="108" /><polygon points="86,102 90,110 94,102" fill="#7c3aed" />
+                  <line x1="90" y1="60" x2="34" y2="60" /><polygon points="40,56 32,60 40,64" fill="#7c3aed" />
+                  <line x1="90" y1="60" x2="146" y2="60" /><polygon points="140,56 148,60 140,64" fill="#7c3aed" />
+                </g>
+                <circle cx="90" cy="60" r="16" fill="#64748b" />
+                <text x="90" y="66" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">?</text>
+              </svg>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
+                <button class="btn btn-sm btn-pos" onclick="checkSign(1, 'pos')">Заряд (+)</button>
+                <button class="btn btn-sm btn-neg" onclick="checkSign(1, 'neg')">Заряд (−)</button>
+              </div>
+              <div class="feedback" id="signFb1"></div>
+            </div>
+
+            <div class="svg-card">
+              <h4>Схема 2 (стрілки напрямлені всередину)</h4>
+              <svg viewBox="0 0 180 120" width="100%" height="115">
+                <rect width="180" height="120" rx="8" fill="#f8fafc" />
+                <g stroke="#7c3aed" stroke-width="2">
+                  <line x1="90" y1="10" x2="90" y2="42" /><polygon points="86,36 90,44 94,36" fill="#7c3aed" />
+                  <line x1="90" y1="110" x2="90" y2="78" /><polygon points="86,84 90,76 94,84" fill="#7c3aed" />
+                  <line x1="34" y1="60" x2="72" y2="60" /><polygon points="66,56 74,60 66,64" fill="#7c3aed" />
+                  <line x1="146" y1="60" x2="108" y2="60" /><polygon points="114,56 106,60 114,64" fill="#7c3aed" />
+                </g>
+                <circle cx="90" cy="60" r="16" fill="#64748b" />
+                <text x="90" y="66" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">?</text>
+              </svg>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
+                <button class="btn btn-sm btn-pos" onclick="checkSign(2, 'pos')">Заряд (+)</button>
+                <button class="btn btn-sm btn-neg" onclick="checkSign(2, 'neg')">Заряд (−)</button>
+              </div>
+              <div class="feedback" id="signFb2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Вправа 3: Правда / Неправда -->
+        <div class="card violet">
+          <h3>Вправа 3. Правда чи Неправда?</h3>
+          <div style="display: grid; gap: 10px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#fff;padding:10px 12px;border-radius:10px;">
+              <span>а) Силові лінії електричного поля можуть перетинатися.</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-outline" onclick="checkTF(1, false, this)">Правда</button>
+                <button class="btn btn-sm btn-outline" onclick="checkTF(1, true, this)">Неправда</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#fff;padding:10px 12px;border-radius:10px;">
+              <span>б) Електричне поле існує у вакуумі.</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-outline" onclick="checkTF(2, true, this)">Правда</button>
+                <button class="btn btn-sm btn-outline" onclick="checkTF(2, false, this)">Неправда</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#fff;padding:10px 12px;border-radius:10px;">
+              <span>в) Електричне поле сильніше там, де силові лінії рідші.</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-outline" onclick="checkTF(3, false, this)">Правда</button>
+                <button class="btn btn-sm btn-outline" onclick="checkTF(3, true, this)">Неправда</button>
+              </div>
+            </div>
+          </div>
+          <div class="feedback" id="tfFb"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStep(3)">← Назад</button>
+        <button class="btn btn-primary" onclick="completeAndNext(4)">Перейти до контрольного тесту →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 6: Контрольний тест -->
+    <section class="stage" id="stage-5">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">Етап 6 з 7 • Орієнтовно 8 хв</span>
+          <h2>Контрольний тест з антисписуванням</h2>
+          <p>6 різнорівневих питань • 12-бальна шкала • Перемішування питань і варіантів</p>
+        </div>
+        <div class="pill timer" id="quizTimerPill">
+          ⏳ Тест: <span id="quizTimer">08:00</span>
+        </div>
+      </div>
+
+      <div id="quizStartPanel" class="card highlight" style="text-align: center; padding: 30px;">
+        <h3>🛡️ Готові почати контрольний тест?</h3>
+        <p style="max-width: 560px; margin: 10px auto 18px; color: var(--muted);">
+          Після старту увімкнеться локальний таймер на 8 хвилин і детектор втрати фокусу вкладки. Копіювання тексту заблоковано. Після 3-го порушення тест завершиться автоматично.
+        </p>
+        <button class="btn btn-primary" onclick="startQuiz()">🚀 Почати тест</button>
+      </div>
+
+      <div id="quizBody" class="no-copy" style="display: none;">
+        <div id="quizQuestionsContainer"></div>
+        <button class="btn btn-success" id="submitQuizBtn" onclick="finishQuiz(false)">✅ Завершити та перевірити тест</button>
+      </div>
+
+      <div id="quizResult" style="display: none; margin-top: 18px;"></div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStep(4)">← Назад</button>
+        <button class="btn btn-primary" id="toReflectionBtn" onclick="completeAndNext(5)" disabled>Перейти до підсумків →</button>
+      </div>
+    </section>
+
+    <!-- ЕТАП 7: Рефлексія та підсумки -->
+    <section class="stage" id="stage-6">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">Етап 7 з 7 • Орієнтовно 2 хв</span>
+          <h2>Рефлексія та підсумки уроку</h2>
+          <p>Оцініть, як ви засвоїли тему «Електричне поле»</p>
+        </div>
+      </div>
+
+      <h3>Як ти оцінюєш свою роботу на уроці?</h3>
+      <div class="mood-grid">
+        <div class="mood-card" onclick="selectMood(this, 'Чудовий результат! Ти впевнено розрізняєш картини силових ліній.')">
+          <div class="mood-emoji">😊</div>
+          <strong>Все зрозумів</strong>
+          <div style="font-size: 0.82rem; color: var(--muted);">Можу пояснити іншим</div>
+        </div>
+        <div class="mood-card" onclick="selectMood(this, 'Добра робота! Переглянь ще раз симулятор електричного поля.')">
+          <div class="mood-emoji">🤔</div>
+          <strong>Є питання</strong>
+          <div style="font-size: 0.82rem; color: var(--muted);">Потрібно трохи практики</div>
+        </div>
+        <div class="mood-card" onclick="selectMood(this, 'Не хвилюйся! Повтори 3 золоті правила силових ліній на Етапі 2.')">
+          <div class="mood-emoji">😓</div>
+          <strong>Було складно</strong>
+          <div style="font-size: 0.82rem; color: var(--muted);">Потрібна допомога</div>
+        </div>
+      </div>
+      <div class="feedback" id="moodFb"></div>
+
+      <div class="card highlight" style="margin-top: 20px;">
+        <h3>📚 Домашнє завдання за підручником В. Г. Бар'яхтара</h3>
+        <ul style="margin: 8px 0 0; padding-left: 20px;">
+          <li>Опрацювати параграф про електричне поле та силові лінії.</li>
+          <li>Накреслити в зошиті картину силових ліній для одиночного (+) та (−) зарядів.</li>
+          <li>Повторити 3 золоті правила побудови силових ліній.</li>
+        </ul>
+      </div>
+
+      <div class="stage-footer">
+        <button class="btn btn-outline" onclick="goToStep(5)">← Назад</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Роздрукувати / PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальне вікно антисписування -->
+  <div class="modal-backdrop" id="violationModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-icon">⚠️</div>
+      <h3 id="modalTitle">Порушення правил!</h3>
+      <p id="modalText"></p>
+      <button class="btn btn-danger" onclick="closeViolationModal()">Повернутися до тесту</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================
+       СТАН ДОДАТКУ
+    ========================== */
+    const TOTAL_STEPS = 7;
+    let currentStep = 0;
+    let maxUnlockedStep = 0;
+
+    let lessonSeconds = 45 * 60;
+    let lessonTimerId = null;
+
+    let quizSeconds = 8 * 60;
+    let quizTimerId = null;
+    let quizActive = false;
+    let quizFinished = false;
+
+    let violations = 0;
+    const MAX_VIOLATIONS = 3;
+
+    const videoQOk = { 1: false, 2: false };
+    const tfState = {};
+
+    /* ==========================
+       НАВІГАЦІЯ ТА ПРОГРЕС
+    ========================== */
+    function goToStep(stepIndex) {
+      if (stepIndex > maxUnlockedStep) return;
+      currentStep = stepIndex;
+      document.querySelectorAll('.stage').forEach((el, idx) => {
+        el.classList.toggle('active', idx === stepIndex);
+      });
+      document.querySelectorAll('.step-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === stepIndex);
+      });
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (stepIndex === 3) drawField();
+    }
+
+    function completeAndNext(stepIndex) {
+      const doneBtn = document.querySelector(`.step-btn[data-step="${stepIndex}"]`);
+      if (doneBtn) doneBtn.classList.add('done');
+      if (stepIndex + 1 < TOTAL_STEPS) {
+        maxUnlockedStep = Math.max(maxUnlockedStep, stepIndex + 1);
+        const nextBtn = document.querySelector(`.step-btn[data-step="${stepIndex + 1}"]`);
+        if (nextBtn) nextBtn.disabled = false;
+        goToStep(stepIndex + 1);
+      }
+    }
+
+    function updateProgress() {
+      const percent = ((maxUnlockedStep + 1) / TOTAL_STEPS) * 100;
+      document.getElementById('progressFill').style.width = `${percent}%`;
+    }
+
+    /* ==========================
+       ГОЛОВНИЙ ТАЙМЕР УРОКУ
+    ========================== */
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleLessonTimer() {
+      const btn = document.getElementById('toggleTimerBtn');
+      if (lessonTimerId) {
+        clearInterval(lessonTimerId);
+        lessonTimerId = null;
+        btn.textContent = 'Старт';
+      } else {
+        btn.textContent = 'Пауза';
+        lessonTimerId = setInterval(() => {
+          if (lessonSeconds > 0) {
+            lessonSeconds--;
+            document.getElementById('lessonTimer').textContent = formatTime(lessonSeconds);
+            if (lessonSeconds <= 300) {
+              document.getElementById('lessonTimerPill').classList.add('urgent');
+            }
+          } else {
+            clearInterval(lessonTimerId);
+            lessonTimerId = null;
+            if (quizActive && !quizFinished) {
+              finishQuiz(true, 'Час уроку вичерпано!');
+            }
+          }
+        }, 1000);
+      }
+    }
+
+    /* ==========================
+       АНТИСПИСУВАННЯ
+    ========================== */
+    function handleViolation(reasonText) {
+      if (!quizActive || quizFinished) return;
+      violations = Math.min(MAX_VIOLATIONS, violations + 1);
+      document.getElementById('violationCount').textContent = violations;
+
+      const pill = document.getElementById('violationPill');
+      pill.classList.remove('warn', 'danger');
+      pill.classList.add(violations >= 2 ? 'danger' : 'warn');
+
+      const title = document.getElementById('modalTitle');
+      const text = document.getElementById('modalText');
+
+      if (violations < MAX_VIOLATIONS) {
+        title.textContent = `Попередження ${violations} з ${MAX_VIOLATIONS}!`;
+        text.textContent = `${reasonText} Залишайтеся у вікні тесту. Після ${MAX_VIOLATIONS}-го порушення тест завершиться автоматично.`;
+        document.getElementById('violationModal').classList.add('open');
+      } else {
+        title.textContent = 'Досягнуто ліміт порушень (3/3)!';
+        text.textContent = 'Зафіксовано 3 перемикання вкладки. Тест автоматично завершено та оцінено.';
+        document.getElementById('violationModal').classList.add('open');
+        finishQuiz(true, 'Автоматична здача через 3 порушення антисписування.');
+      }
+    }
+
+    function closeViolationModal() {
+      document.getElementById('violationModal').classList.remove('open');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && quizActive && !quizFinished) {
+        handleViolation('Зафіксовано перемикання вкладки або згортання браузера.');
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      if (quizActive && !quizFinished) {
+        handleViolation('Вікно уроку втратило фокус.');
+      }
+    });
+
+    document.querySelectorAll('.no-copy').forEach(el => {
+      el.addEventListener('copy', e => e.preventDefault());
+      el.addEventListener('cut', e => e.preventDefault());
+      el.addEventListener('contextmenu', e => e.preventDefault());
+    });
+
+    /* ==========================
+       ЕТАП 1: РОЗМИНКА
+    ========================== */
+    function checkWarmup(num, correct) {
+      const sel = document.querySelector(`input[name="warm${num}"]:checked`);
+      const fb = document.getElementById(`warm-fb-${num}`);
+      if (!sel) {
+        fb.className = 'feedback show err';
+        fb.textContent = 'Оберіть варіант відповіді.';
+        return;
+      }
+      fb.className = `feedback show ${sel.value === correct ? 'ok' : 'err'}`;
+      fb.textContent = sel.value === correct ? 'Правильно!' : 'Спробуйте ще раз.';
+    }
+
+    /* ==========================
+       ЕТАП 2: ПРАВИЛА
+    ========================== */
+    function toggleRulesBox() {
+      document.getElementById('rulesBox').classList.toggle('open');
+    }
+
+    /* ==========================
+       ЕТАП 3: ВІДЕО
+    ========================== */
+    function extractYouTubeId(input) {
+      const trimmed = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function loadYouTubeVideo() {
+      const raw = document.getElementById('youtubeInput').value;
+      const id = extractYouTubeId(raw);
+      if (!id) {
+        const note = document.querySelector('#videoContainer .video-placeholder p');
+        if (note) note.textContent = 'Не вдалося розпізнати посилання. Вставте коректний YouTube URL або 11-символьний ID.';
+        return;
+      }
+      document.getElementById('videoContainer').innerHTML =
+        `<iframe src="https://www.youtube.com/embed/${id}" title="Відео до уроку" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    }
+
+    function checkVideoQ(num, correct) {
+      const sel = document.querySelector(`input[name="vid${num}"]:checked`);
+      const fb = document.getElementById(`vid-fb-${num}`);
+      if (!sel) {
+        fb.className = 'feedback show err';
+        fb.textContent = 'Оберіть варіант відповіді.';
+        return;
+      }
+      if (sel.value === correct) {
+        fb.className = 'feedback show ok';
+        fb.textContent = 'Правильно!';
+        videoQOk[num] = true;
+      } else {
+        fb.className = 'feedback show err';
+        fb.textContent = 'Невірно. Спробуйте ще раз.';
+        videoQOk[num] = false;
+      }
+      document.getElementById('nextFromVideoBtn').disabled = !(videoQOk[1] && videoQOk[2]);
+    }
+
+    /* ==========================
+       ЕТАП 4: HTML5 CANVAS СИМУЛЯТОР
+    ========================== */
+    const canvas = document.getElementById('fieldCanvas');
+    const ctx = canvas.getContext('2d');
+    let fieldMode = 'pos';
+    let probe = { x: 440, y: 190 };
+    let isDragging = false;
+
+    function getCharges() {
+      if (fieldMode === 'pos') return [{ x: 320, y: 190, q: 1 }];
+      if (fieldMode === 'neg') return [{ x: 320, y: 190, q: -1 }];
+      if (fieldMode === 'dipole') return [{ x: 220, y: 190, q: 1 }, { x: 420, y: 190, q: -1 }];
+      return [{ x: 220, y: 190, q: 1 }, { x: 420, y: 190, q: 1 }];
+    }
+
+    function setFieldMode(mode, btn) {
+      fieldMode = mode;
+      document.querySelectorAll('.sim-mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      drawField();
+    }
+
+    function moveProbeBySlider(val) {
+      const dist = Number(val);
+      probe.x = 320 + dist;
+      probe.y = 190;
+      drawField();
+    }
+
+    function calcFieldAt(px, py, charges) {
+      let ex = 0, ey = 0;
+      charges.forEach(c => {
+        const dx = px - c.x;
+        const dy = py - c.y;
+        const r2 = dx * dx + dy * dy;
+        const r = Math.sqrt(r2);
+        if (r < 18) return;
+        const mag = (c.q * 18000) / r2;
+        ex += mag * (dx / r);
+        ey += mag * (dy / r);
+      });
+      return { ex, ey, mag: Math.sqrt(ex * ex + ey * ey) };
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, width = 2) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const head = 8;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawField() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const charges = getCharges();
+
+      // Сітка напрямків силових ліній
+      const step = 44;
+      for (let x = 28; x < canvas.width; x += step) {
+        for (let y = 28; y < canvas.height; y += step) {
+          const { ex, ey, mag } = calcFieldAt(x, y, charges);
+          if (mag < 0.05) continue;
+          const len = 14;
+          const dx = (ex / mag) * len;
+          const dy = (ey / mag) * len;
+          drawArrow(x - dx / 2, y - dy / 2, x + dx / 2, y + dy / 2, '#94a3b8', 1.4);
+        }
+      }
+
+      // Малюємо заряди
+      charges.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 24, 0, Math.PI * 2);
+        ctx.fillStyle = c.q > 0 ? '#ef4444' : '#2563eb';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = c.q > 0 ? '#b91c1c' : '#1e3a8a';
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(c.q > 0 ? '+' : '−', c.x, c.y + 1);
+      });
+
+      // Вектор сили на пробний заряд (+q0)
+      const f = calcFieldAt(probe.x, probe.y, charges);
+      const vecLen = Math.min(82, Math.max(18, f.mag * 32));
+      if (f.mag > 0.05) {
+        const vx = (f.ex / f.mag) * vecLen;
+        const vy = (f.ey / f.mag) * vecLen;
+        drawArrow(probe.x, probe.y, probe.x + vx, probe.y + vy, '#059669', 3.5);
+      }
+
+      // Пробний заряд (+q0)
+      ctx.beginPath();
+      ctx.arc(probe.x, probe.y, 14, 0, Math.PI * 2);
+      ctx.fillStyle = '#10b981';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#065f46';
+      ctx.stroke();
+
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+q₀', probe.x, probe.y);
+
+      // Текстові індикатори
+      const strengthEl = document.getElementById('fieldStrengthTxt');
+      if (f.mag >= 2.2) {
+        strengthEl.textContent = 'Сильна';
+        strengthEl.style.color = '#dc2626';
+      } else if (f.mag >= 0.85) {
+        strengthEl.textContent = 'Середня';
+        strengthEl.style.color = '#b45309';
+      } else {
+        strengthEl.textContent = 'Слабка';
+        strengthEl.style.color = '#059669';
+      }
+
+      const actionEl = document.getElementById('fieldActionTxt');
+      if (fieldMode === 'pos') actionEl.textContent = 'Відштовхується від (+)';
+      else if (fieldMode === 'neg') actionEl.textContent = 'Притягується до (−)';
+      else if (fieldMode === 'dipole') actionEl.textContent = 'Рухається від (+) до (−)';
+      else actionEl.textContent = 'Відштовхується від обох (+)';
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+    }
+
+    canvas.addEventListener('mousedown', e => { isDragging = true; const p = getPointerPos(e); probe.x = p.x; probe.y = p.y; drawField(); });
+    canvas.addEventListener('mousemove', e => { if (!isDragging) return; const p = getPointerPos(e); probe.x = p.x; probe.y = p.y; drawField(); });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    canvas.addEventListener('touchstart', e => { e.preventDefault(); isDragging = true; const p = getPointerPos(e); probe.x = p.x; probe.y = p.y; drawField(); }, { passive: false });
+    canvas.addEventListener('touchmove', e => { if (!isDragging) return; e.preventDefault(); const p = getPointerPos(e); probe.x = p.x; probe.y = p.y; drawField(); }, { passive: false });
+    window.addEventListener('touchend', () => { isDragging = false; });
+
+    /* ==========================
+       ЕТАП 5: ВПРАВИ
+    ========================== */
+    function checkMatch() {
+      const ok =
+        document.getElementById('m1').value === 'field' &&
+        document.getElementById('m2').value === 'lines' &&
+        document.getElementById('m3').value === 'pos' &&
+        document.getElementById('m4').value === 'dense';
+      const fb = document.getElementById('matchFb');
+      fb.className = `feedback show ${ok ? 'ok' : 'err'}`;
+      fb.textContent = ok ? 'Чудово! Усі 4 відповідності правильні.' : 'Є помилки, перевірте ще раз.';
+    }
+
+    function checkSign(num, chosen) {
+      const fb = document.getElementById(`signFb${num}`);
+      const isOk = (num === 1 && chosen === 'pos') || (num === 2 && chosen === 'neg');
+      fb.className = `feedback show ${isOk ? 'ok' : 'err'}`;
+      if (num === 1) {
+        fb.textContent = isOk
+          ? 'Правильно! Силові лінії виходять із позитивного (+) заряду.'
+          : 'Ні, стрілки напрямлені назовні — отже, це позитивний (+) заряд.';
+      } else {
+        fb.textContent = isOk
+          ? 'Правильно! Силові лінії входять у негативний (−) заряд.'
+          : 'Ні, стрілки напрямлені всередину — отже, це негативний (−) заряд.';
+      }
+    }
+
+    function checkTF(num, isCorrect, btn) {
+      btn.parentElement.querySelectorAll('button').forEach(b => {
+        b.classList.remove('btn-success', 'btn-danger');
+        b.classList.add('btn-outline');
+      });
+      btn.classList.remove('btn-outline');
+      btn.classList.add(isCorrect ? 'btn-success' : 'btn-danger');
+      tfState[num] = isCorrect;
+      const count = Object.values(tfState).filter(Boolean).length;
+      const fb = document.getElementById('tfFb');
+      fb.className = `feedback show ${count === 3 ? 'ok' : 'err'}`;
+      fb.textContent = count === 3 ? 'Усі 3 твердження визначено правильно!' : `Правильних відповідей: ${count} з 3.`;
+    }
+
+    /* ==========================
+       ЕТАП 6: КОНТРОЛЬНИЙ ТЕСТ
+    ========================== */
+    const rawQuestions = [
+      {
+        q: 'Що таке електричне поле?',
+        options: [
+          'Особлива форма матерії, що існує навколо заряджених тіл',
+          'Потік повітря навколо дротів',
+          'Тільки світлове випромінювання',
+          'Речовина, яка складається з атомів'
+        ],
+        correct: 0,
+        explain: 'Електричне поле — форма матерії, яка передає електричну взаємодію.'
+      },
+      {
+        q: 'Яка головна властивість електричного поля?',
+        options: [
+          'Діяти з певною силою на внесений електричний заряд',
+          'Мати велику масу',
+          'Створювати магнітну стрілку',
+          'Існувати лише в рідинах'
+        ],
+        correct: 0,
+        explain: 'Поле виявляється за силовою дією на інший заряд.'
+      },
+      {
+        q: 'З якого заряду починаються силові лінії електричного поля?',
+        options: ['З позитивного (+)', 'З негативного (−)', 'З нейтрального (0)', 'З будь-якого'],
+        correct: 0,
+        explain: 'Силові лінії завжди напрямлені від (+) до (−).'
+      },
+      {
+        q: 'Чи можуть перетинатися силові лінії електричного поля?',
+        options: ['Ні, ніколи не перетинаються', 'Так, завжди перетинаються', 'Тільки у вакуумі', 'Тільки біля негативного заряду'],
+        correct: 0,
+        explain: 'У кожній точці поля вектор сили має єдиний напрямок.'
+      },
+      {
+        q: 'Де електричне поле є сильнішим за картиною силових ліній?',
+        options: [
+          'Там, де лінії розташовані густіше',
+          'Там, де лінії розташовані рідше',
+          'Там, де ліній немає зовсім',
+          'Поле скрізь однакове'
+        ],
+        correct: 0,
+        explain: 'Чим більша густота силових ліній, тим сильніше поле.'
+      },
+      {
+        q: 'Чи існує електричне поле у вакуумі?',
+        options: ['Так, існує', 'Ні, потрібне повітря', 'Тільки у воді', 'Тільки всередині металів'],
+        correct: 0,
+        explain: 'За теорією близькодії Фарадея–Максвелла електричне поле існує і у вакуумі.'
+      }
+    ];
+
+    let activeQuizQuestions = [];
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz() {
+      quizActive = true;
+      quizFinished = false;
+      document.getElementById('quizStartPanel').style.display = 'none';
+      document.getElementById('quizBody').style.display = 'block';
+
+      activeQuizQuestions = shuffle(rawQuestions).map(item => {
+        const correctText = item.options[item.correct];
+        const shuffledOpts = shuffle(item.options);
+        return {
+          q: item.q,
+          options: shuffledOpts,
+          correctIndex: shuffledOpts.indexOf(correctText),
+          explain: item.explain
+        };
+      });
+
+      document.getElementById('quizQuestionsContainer').innerHTML = activeQuizQuestions.map((item, qIdx) => `
+        <div class="quiz-item">
+          <p class="quiz-q">${qIdx + 1}. ${item.q}</p>
+          <div class="options">
+            ${item.options.map((opt, oIdx) => `
+              <label class="option-label">
+                <input type="radio" name="cq_${qIdx}" value="${oIdx}" />
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      quizSeconds = 8 * 60;
+      document.getElementById('quizTimer').textContent = formatTime(quizSeconds);
+      quizTimerId = setInterval(() => {
+        if (quizSeconds > 0) {
+          quizSeconds--;
+          document.getElementById('quizTimer').textContent = formatTime(quizSeconds);
+          if (quizSeconds <= 60) {
+            document.getElementById('quizTimerPill').classList.add('urgent');
+          }
+        } else {
+          finishQuiz(true, 'Час на тест вичерпано!');
+        }
+      }, 1000);
+    }
+
+    function finishQuiz(autoSubmitted, reason = '') {
+      if (quizFinished) return;
+      quizFinished = true;
+      quizActive = false;
+      if (quizTimerId) clearInterval(quizTimerId);
+
+      let correctCount = 0;
+      const details = activeQuizQuestions.map((item, qIdx) => {
+        const sel = document.querySelector(`input[name="cq_${qIdx}"]:checked`);
+        const userAns = sel ? Number(sel.value) : -1;
+        const isOk = userAns === item.correctIndex;
+        if (isOk) correctCount++;
+        return `
+          <div style="padding:10px 12px;border-radius:10px;margin-bottom:8px;background:${isOk ? '#dcfce7' : '#fee2e2'};">
+            <strong>${qIdx + 1}. ${item.q}</strong><br/>
+            <span style="font-size:0.88rem;">
+              ${isOk ? '✅ Правильно!' : `❌ Невірно. Правильна відповідь: <strong>${item.options[item.correctIndex]}</strong>.`}
+              <br/><em>Пояснення: ${item.explain}</em>
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      const score12 = Math.round((correctCount / activeQuizQuestions.length) * 12);
+      document.getElementById('submitQuizBtn').disabled = true;
+      document.getElementById('toReflectionBtn').disabled = false;
+
+      const res = document.getElementById('quizResult');
+      res.style.display = 'block';
+      res.innerHTML = `
+        <div class="card highlight">
+          <h3>🏁 Результати контрольного тесту</h3>
+          ${autoSubmitted ? `<p style="color:var(--danger);font-weight:700;">${reason}</p>` : ''}
+          <p style="font-size:1.15rem;margin:8px 0;">
+            Оцінка: <strong>${score12} / 12 балів</strong> (правильно ${correctCount} з ${activeQuizQuestions.length})
+          </p>
+          <p style="font-size:0.9rem;color:var(--muted);">
+            Порушення антисписування: <strong>${violations} / ${MAX_VIOLATIONS}</strong>
+          </p>
+          <div style="margin-top:12px;">${details}</div>
+        </div>
+      `;
+    }
+
+    /* ==========================
+       ЕТАП 7: РЕФЛЕКСІЯ
+    ========================== */
+    function selectMood(card, msg) {
+      document.querySelectorAll('.mood-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      const fb = document.getElementById('moodFb');
+      fb.className = 'feedback show ok';
+      fb.textContent = msg;
+    }
+
+    window.addEventListener('load', drawField);
+  </script>
+</body>
+</html>
